@@ -923,7 +923,7 @@ function render() {
           onclick="selectProduct(${i})"
         >
           ${i === selectedProductIndex ? '<span class="check">✓</span>' : ""}
-          <span class="shot ${artPositions.has(x.name)?'art':''}" style="--pos:${artPositions.get(x.name)||'center'}">${artPositions.has(x.name)?'':'<img loading="lazy" alt="" src="'+x.image+'">'}</span>
+          <span class="shot"><img loading="lazy" alt="" src="${x.image || 'img/hero_box.png'}"></span>
           <div class="body">
             <h3>${x.name}</h3>
             <div class="price">${money(x.price)}</div><span class="choose">Elegir</span>
