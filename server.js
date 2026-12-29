@@ -1924,3 +1924,15 @@ initDb()
     process.exit(1);
 
   });
+
+
+// Estado para el cliente. El navegador conserva la clave y la orden solo guarda su resumen.
+app.post('/api/simone-status', asyncRoute(async (req, res) => {
+  const { id, key } = req.body || {};
+  if (typeof key !== 'string' || !/^[a-f0-9]{48}$/.test(key) || !Number.isSafeInteger(id)) return res.sendStatus(400);
+  const digest = require('node:crypto').createHash('sha256').update(key).digest('hex');
+  const data = await readDb();
+  const record = data.orders.find(o => o.id === id && o.simoneWatchHash === digest);
+  if (!record) return res.sendStatus(404);
+  res.set('Cache-Control', 'no-store').json({ status: record.status });
+}));
