@@ -122,3 +122,17 @@ input,select,textarea{width:100%;background:#050505;color:white;border:1px solid
 .receipt-status{margin-top:9px;font-size:13px;color:#bbb;line-height:1.35}
 .receipt-status.ready{color:#7ee787;font-weight:800}
 @media(max-width:760px){.cart-pill{display:none!important}.cart-side{display:none}.layout{display:block}.app{padding-bottom:105px}.mobile-cart-bar{display:flex}.checkout{padding-bottom:30px}}
+
+
+/* Mantener completas las fotos del catálogo en móvil */
+@media (max-width: 430px) {
+  .card img {
+    height: 125px !important;
+    object-fit: contain !important;
+    background: #0b0b0b;
+  }
+  .selected img {
+    object-fit: contain !important;
+    background: #0b0b0b;
+  }
+}
