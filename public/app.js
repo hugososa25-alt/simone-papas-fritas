@@ -2009,3 +2009,84 @@ async function refreshMenuAutomatically(force=false) {
 
 setInterval(refreshMenuAutomatically, 60000);
 
+
+
+/* Armado de combo comida + bebida */
+function comboCategoryProducts(test) {
+  const category = activeCategories().find(c => test.test(String(c.name || "")));
+  if (!category) return [];
+  return activeProducts().filter(p => Number(p.categoryId || 1) === Number(category.id));
+}
+
+function fillComboOptions(select, products, placeholder) {
+  if (!select) return;
+  const previous = select.value;
+  select.replaceChildren(new Option(placeholder, ""));
+  products.forEach(p => select.add(new Option(p.name + " · " + money(p.price), String(p.id))));
+  if (products.some(p => String(p.id) === previous)) select.value = previous;
+}
+
+function renderComboBuilder() {
+  const card = get("comboBuilder");
+  if (!card) return;
+  const meals = comboCategoryProducts(/papas|comidas|comida|platos?/i);
+  const drinks = comboCategoryProducts(/bebidas?/i);
+  if (!meals.length || !drinks.length) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  fillComboOptions(get("comboMeal"), meals, "Elegí una comida");
+  fillComboOptions(get("comboDrink"), drinks, "Elegí una bebida");
+  updateComboBuilder();
+}
+
+function updateComboBuilder() {
+  const mealId = get("comboMeal")?.value || "";
+  const drinkId = get("comboDrink")?.value || "";
+  const meal = comboCategoryProducts(/papas|comidas|comida|platos?/i).find(p => String(p.id) === mealId);
+  const drink = comboCategoryProducts(/bebidas?/i).find(p => String(p.id) === drinkId);
+  const summary = get("comboSummary");
+  const price = get("comboPrice");
+  const button = get("comboAddButton");
+  if (!meal || !drink) {
+    if (summary) summary.textContent = "Elegí una comida y una bebida";
+    if (price) price.textContent = money(0);
+    if (button) button.disabled = true;
+    return;
+  }
+  if (summary) summary.textContent = meal.name + " + " + drink.name;
+  if (price) price.textContent = money(Number(meal.price || 0) + Number(drink.price || 0));
+  if (button) button.disabled = false;
+}
+
+function addComboToCart() {
+  const mealId = get("comboMeal")?.value || "";
+  const drinkId = get("comboDrink")?.value || "";
+  const meal = comboCategoryProducts(/papas|comidas|comida|platos?/i).find(p => String(p.id) === mealId);
+  const drink = comboCategoryProducts(/bebidas?/i).find(p => String(p.id) === drinkId);
+  if (!meal || !drink) return;
+  [meal, drink].forEach(p => cart.push({
+    productId: p.id,
+    product: p.name,
+    image: p.image || "",
+    detail: p.detail || "",
+    quantity: 1,
+    unitPrice: p.price,
+    total: p.price,
+    mode: p.mode,
+    toppings: [],
+    sauces: []
+  }));
+  get("comboMeal").value = "";
+  get("comboDrink").value = "";
+  resetOrderRequestId();
+  render();
+  showCartToast("✅ Combo agregado al carrito");
+}
+
+const simoneRenderBeforeCombo = render;
+render = function() {
+  simoneRenderBeforeCombo();
+  renderComboBuilder();
+};
